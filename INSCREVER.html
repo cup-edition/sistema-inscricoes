@@ -1767,45 +1767,6 @@
             setTimeout(() => { fecharModalPix(); }, 5000);
         }
 
-        function atualizarFirebasePagamento() {
-            return new Promise((resolve, reject) => {
-                if (!nomeInscritoAtual) {
-                    resolve();
-                    return;
-                }
-
-                db.ref('inscricoes').once('value').then(snap => {
-                    const inscricoes = snap.val() || [];
-                    let alterado = false;
-                    
-                    const novaLista = inscricoes.map(insc => {
-                        if (insc && insc.nome && insc.nome.trim().toLowerCase() === nomeInscritoAtual.toLowerCase()) {
-                            if (insc.status === 'confirmado' || insc.status === 'pendente') {
-                                insc.pagamento_aprovado = true;
-                                insc.status = 'aprovado';
-                                insc.data_pagamento = Date.now();
-                                insc.data_aprovacao = Date.now();
-                                alterado = true;
-                            }
-                        }
-                        return insc;
-                    });
-                    
-                    if (alterado) {
-                        db.ref('inscricoes').set(novaLista).then(() => {
-                            listaCompletaInscricoes = novaLista;
-                            carregarListaNomes();
-                            verificarStatusSistemaComDados(novaLista);
-                            if (janelaAberta) atualizarListas();
-                            resolve();
-                        }).catch(reject);
-                    } else {
-                        resolve();
-                    }
-                }).catch(reject);
-            });
-        }
-
         function iniciarVerificacaoPIX() {
             if (intervaloVerificacaoPIX) clearInterval(intervaloVerificacaoPIX);
             if (window._listenerPix) { db.ref('inscricoes').off('value', window._listenerPix); window._listenerPix = null; }
