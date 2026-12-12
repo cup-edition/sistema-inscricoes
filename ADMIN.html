@@ -2635,6 +2635,7 @@
             el.classList.add('girando');
             try {
                 const res = await fetch('https://cup-edition-api.vercel.app/saldo-asaas');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const dados = await res.json();
                 const saldo = Number(dados.balance || 0);
                 el.innerText = '💵 SALDO: R$ ' + saldo.toFixed(2).replace('.', ',');
