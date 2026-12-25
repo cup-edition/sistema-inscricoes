@@ -1137,7 +1137,7 @@
             <h2>
                 <span id="contadorConfirmados" class="contador-confirmados"></span>
                 <span id="contadorAprovados" class="contador-aprovados"></span>
-                <span id="saldoAsaas" class="contador-saldo" onclick="abrirHistoricoGeral()" style="margin-left:auto;">💵 SALDO: --</span>
+                <span id="saldoAsaas" class="contador-saldo" style="margin-left:auto;">💵 SALDO: --</span>
             </h2>
             <div id="avisoLimite" class="aviso-limite" style="margin: -6px 0 12px; display:none;">⚠️ LIMITE DE 16 APROVADOS ATINGIDO! INSCRIÇÕES ENCERRADAS AUTOMATICAMENTE.</div>
             <div id="avisoLimiteConfirmados" class="aviso-limite aviso-limite-confirmados" style="margin: -6px 0 12px; display:none;">⚠️ LIMITE DE 16 CONFIRMADOS ATINGIDO!</div>
@@ -1194,9 +1194,19 @@
                 </div>
                 <div class="menu-linha">
                     <span class="contador-valor-inscricao" id="btnValorInscricao" onclick="alternarPainelValor()" style="flex:1; min-width:0; justify-content:center; text-align:center;">
-                        <span class="btn-valor-texto">💲 PÁGINA VIP</span>
+                        <span class="btn-valor-texto">💲 VALOR PAGINA VIP</span>
                         <input type="text" id="campoValorInscricao" class="campo-valor-inline" inputmode="decimal" placeholder="0,00" maxlength="15" onclick="event.stopPropagation()" onkeydown="if(event.key === 'Enter'){ event.stopPropagation(); salvarValorInscricao(); }">
                     </span>
+                    <button class="btn-premiacao" onclick="abrirQRCodePix(); alternarMenuFlutuante();">💰 RECARREGAR SALDO</button>
+                </div>
+            </div>
+
+            <!-- ===== JANELINHA FLUTUANTE QR CODE PIX ===== -->
+            <div id="modalQRCodePix" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.75); display: none; align-items: center; justify-content: center; z-index: 99999; backdrop-filter: blur(3px); animation: fadeIn 0.2s ease-out;" onclick="fecharQRCodePix()">
+                <div style="position: relative; background: #212529; padding: 25px; border-radius: 16px; width: 100%; max-width: 380px; box-sizing: border-box; box-shadow: 0 15px 35px rgba(0,0,0,0.6); border: 1px solid #343a40; color: #f8f9fa; text-align: center;" onclick="event.stopPropagation()">
+                    <button type="button" class="botao-fechar" onclick="fecharQRCodePix()">&times;</button>
+                    <h3 style="margin: 0 0 15px; color: #2ecc71;">💰 RECARREGAR SALDO</h3>
+                    <img src="https://cup-edition.github.io/sistema-inscricoes/Qr-Pix-Asaas.jpg" alt="QR Code Pix" style="width: 300px; max-width: 100%; height: auto; display: block; margin: 0 auto; background: #fff;">
                 </div>
             </div>
 
@@ -1465,6 +1475,9 @@
             }
         }
 
+        function abrirQRCodePix() { document.getElementById('modalQRCodePix').style.display = 'flex'; }
+        function fecharQRCodePix() { document.getElementById('modalQRCodePix').style.display = 'none'; }
+
         function carregarInscricaoGratuita() {
             db.ref('configuracao/botao_gratuito_aberto').on('value', function(snap) {
                 const ligado = snap.val() === true;
@@ -1489,7 +1502,7 @@
                 if (!botao) return;
                 const campoValor = (valor !== null && valor !== undefined && valor !== '') ? Number(valor).toFixed(2).replace('.', ',') : '';
                 botao.dataset.valor = campoValor;
-                const textoBase = '💲 PÁGINA VIP';
+                const textoBase = '💲 VALOR PAGINA VIP';
                 botao.innerHTML = '<span class="btn-valor-texto">' + textoBase + '</span>' +
                     '<input type="text" id="campoValorInscricao" class="campo-valor-inline" inputmode="decimal" placeholder="0,00" maxlength="15" onclick="event.stopPropagation()" onkeydown="if(event.key === \'Enter\'){ event.stopPropagation(); salvarValorInscricao(); }">';
                 const novoCampo = document.getElementById('campoValorInscricao');
@@ -1526,7 +1539,7 @@
             campo.value = valorFormatado;
             db.ref('configuracao/valor_inscricao').set(valorNumerico).then(() => {
                 botao.dataset.valor = valorFormatado;
-                const textoBase = '💲 PÁGINA VIP';
+                const textoBase = '💲 VALOR PAGINA VIP';
                 botao.innerHTML = '<span class="btn-valor-texto">' + textoBase + '</span>' +
                     '<input type="text" id="campoValorInscricao" class="campo-valor-inline" inputmode="decimal" placeholder="0,00" maxlength="15" onclick="event.stopPropagation()" onkeydown="if(event.key === \'Enter\'){ event.stopPropagation(); salvarValorInscricao(); }">';
                 const novoCampo = document.getElementById('campoValorInscricao');
@@ -2650,8 +2663,20 @@
             }
         }
 
+        let saldoClickTimer = null;
         document.getElementById('saldoAsaas').addEventListener('click', function () {
-            abrirHistoricoGeral();
+            if (saldoClickTimer) {
+                clearTimeout(saldoClickTimer);
+                saldoClickTimer = null;
+                return;
+            }
+            saldoClickTimer = setTimeout(function () {
+                saldoClickTimer = null;
+                abrirHistoricoGeral();
+            }, 300);
+        });
+        document.getElementById('saldoAsaas').addEventListener('dblclick', function () {
+            carregarSaldoAsaas();
         });
 
         // ===== FUNÇÃO: EXECUTA REINÍCIO E REAGENDA AUTOMATICAMENTE =====
